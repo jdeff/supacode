@@ -76,6 +76,10 @@ nonisolated enum DeeplinkURLBuilder {
     return url
   }
 
+  static func surfaceNavigate(worktreeID: String, tabID: String, surfaceID: String, direction: String) -> String {
+    "supacode://worktree/\(worktreeID)/tab/\(tabID)/surface/\(surfaceID)/navigate/\(direction)"
+  }
+
   static func surfaceClose(worktreeID: String, tabID: String, surfaceID: String) -> String {
     "supacode://worktree/\(worktreeID)/tab/\(tabID)/surface/\(surfaceID)/destroy"
   }

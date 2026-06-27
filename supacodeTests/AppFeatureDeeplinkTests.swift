@@ -1645,6 +1645,71 @@ struct AppFeatureDeeplinkTests {
     #expect(hasFocus)
   }
 
+  // MARK: - Surface navigate.
+
+  @Test(.dependencies) func surfaceNavigateSendsTerminalCommand() async {
+    let worktree = makeWorktree()
+    let tabUUID = UUID()
+    let surfaceUUID = UUID()
+    let sent = LockIsolated<[TerminalClient.Command]>([])
+    let store = TestStore(
+      initialState: AppFeature.State(
+        repositories: makeRepositoriesState(worktree: worktree),
+        settings: SettingsFeature.State()
+      )
+    ) {
+      AppFeature()
+    } withDependencies: {
+      $0.terminalClient.send = { command in
+        sent.withValue { $0.append(command) }
+      }
+      $0.terminalClient.tabExists = { _, _ in true }
+      $0.terminalClient.surfaceExists = { _, _, _ in true }
+    }
+    store.exhaustivity = .off
+
+    await store.send(
+      .deeplink(
+        .worktree(id: worktree.id, action: .surfaceNavigate(tabID: tabUUID, surfaceID: surfaceUUID, direction: .left))))
+    #expect(store.state.deeplinkInputConfirmation == nil)
+    #expect(
+      sent.value.contains(
+        .navigateSurface(
+          worktree, tabID: TerminalTabID(rawValue: tabUUID), surfaceID: surfaceUUID, direction: .left)))
+  }
+
+  @Test(.dependencies) func surfaceNavigateMissingSurfaceShowsAlert() async {
+    let worktree = makeWorktree()
+    let tabUUID = UUID()
+    let surfaceUUID = UUID()
+    let sent = LockIsolated<[TerminalClient.Command]>([])
+    let store = TestStore(
+      initialState: AppFeature.State(
+        repositories: makeRepositoriesState(worktree: worktree),
+        settings: SettingsFeature.State()
+      )
+    ) {
+      AppFeature()
+    } withDependencies: {
+      $0.terminalClient.send = { command in
+        sent.withValue { $0.append(command) }
+      }
+      $0.terminalClient.tabExists = { _, _ in true }
+      $0.terminalClient.surfaceExists = { _, _, _ in false }
+    }
+    store.exhaustivity = .off
+
+    await store.send(
+      .deeplink(
+        .worktree(id: worktree.id, action: .surfaceNavigate(tabID: tabUUID, surfaceID: surfaceUUID, direction: .up))))
+    #expect(store.state.alert != nil)
+    let navigated = sent.value.contains {
+      if case .navigateSurface = $0 { return true }
+      return false
+    }
+    #expect(!navigated)
+  }
+
   // MARK: - Tab/surface not found alerts.
 
   @Test(.dependencies) func tabNotFoundShowsAlert() async {

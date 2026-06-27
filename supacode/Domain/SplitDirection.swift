@@ -20,6 +20,19 @@ enum SplitDirection: Equatable, Sendable {
   }
 }
 
+/// Direction for moving focus between adjacent terminal surfaces.
+/// `left`/`right`/`up`/`down` move spatially; `previous`/`next` walk the
+/// surface order. Keep in sync with `CLIFocusDirection` in
+/// `supacode-cli/Helpers/CLIFocusDirection.swift`.
+enum SurfaceFocusDirection: String, Equatable, Sendable, CaseIterable {
+  case left
+  case right
+  case up
+  case down
+  case previous
+  case next
+}
+
 /// Four-direction split selector used by File menu commands and the tab-bar split menu.
 /// Single source of truth for the binding string, SF Symbol, and user-facing labels.
 enum TerminalSplitMenuDirection: Equatable, Sendable, CaseIterable {

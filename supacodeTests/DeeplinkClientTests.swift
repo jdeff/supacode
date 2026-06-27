@@ -341,6 +341,51 @@ struct DeeplinkClientTests {
     )
   }
 
+  // MARK: - Surface navigate.
+
+  @Test(
+    arguments: [
+      ("left", SurfaceFocusDirection.left),
+      ("right", .right),
+      ("up", .up),
+      ("down", .down),
+      ("previous", .previous),
+      ("next", .next),
+    ]
+  )
+  func worktreeSurfaceNavigate(raw: String, expected: SurfaceFocusDirection) {
+    let encoded = "%2Ftmp%2Frepo%2Fwt-1"
+    let tabUUID = UUID(uuidString: "550E8400-E29B-41D4-A716-446655440000")!
+    let surfaceUUID = UUID(uuidString: "660E8400-E29B-41D4-A716-446655440000")!
+    let base = "supacode://worktree/\(encoded)/tab/\(tabUUID.uuidString)"
+    let url = URL(string: "\(base)/surface/\(surfaceUUID.uuidString)/navigate/\(raw)")!
+    #expect(
+      parse(url)
+        == .worktree(
+          id: "/tmp/repo/wt-1",
+          action: .surfaceNavigate(tabID: tabUUID, surfaceID: surfaceUUID, direction: expected),
+        )
+    )
+  }
+
+  @Test func worktreeSurfaceNavigateInvalidDirectionReturnsNil() {
+    let encoded = "%2Ftmp%2Frepo%2Fwt-1"
+    let tabUUID = UUID(uuidString: "550E8400-E29B-41D4-A716-446655440000")!
+    let surfaceUUID = UUID(uuidString: "660E8400-E29B-41D4-A716-446655440000")!
+    let base = "supacode://worktree/\(encoded)/tab/\(tabUUID.uuidString)"
+    let url = URL(string: "\(base)/surface/\(surfaceUUID.uuidString)/navigate/diagonal")!
+    #expect(parse(url) == nil)
+  }
+
+  @Test func worktreeSurfaceNavigateMissingDirectionReturnsNil() {
+    let encoded = "%2Ftmp%2Frepo%2Fwt-1"
+    let tabUUID = UUID(uuidString: "550E8400-E29B-41D4-A716-446655440000")!
+    let surfaceUUID = UUID(uuidString: "660E8400-E29B-41D4-A716-446655440000")!
+    let base = "supacode://worktree/\(encoded)/tab/\(tabUUID.uuidString)"
+    let url = URL(string: "\(base)/surface/\(surfaceUUID.uuidString)/navigate")!
+    #expect(parse(url) == nil)
+  }
+
   // MARK: - Tab new with ID query parameter.
 
   @Test func worktreeTabNewWithID() {

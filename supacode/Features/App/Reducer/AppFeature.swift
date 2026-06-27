@@ -1465,7 +1465,7 @@ struct AppFeature {
       spawnsShell = true
     case .surface(_, _, let input):
       spawnsShell = input?.isEmpty == false
-    case .select, .stop, .stopScript, .tab, .tabDestroy, .surfaceDestroy,
+    case .select, .stop, .stopScript, .tab, .tabDestroy, .surfaceNavigate, .surfaceDestroy,
       .archive, .unarchive, .delete, .pin, .unpin:
       spawnsShell = false
     }
@@ -1606,6 +1606,13 @@ struct AppFeature {
         .splitSurface(
           worktree, tabID: TerminalTabID(rawValue: tabID), surfaceID: surfaceID,
           direction: direction, input: input, id: id)
+      }
+    case .surfaceNavigate(let tabID, let surfaceID, let direction):
+      guard validateSurface(worktreeID: worktreeID, tabID: tabID, surfaceID: surfaceID, state: &state) else {
+        return .none
+      }
+      return sendTerminalCommand(worktreeID: worktreeID, state: state) { worktree in
+        .navigateSurface(worktree, tabID: TerminalTabID(rawValue: tabID), surfaceID: surfaceID, direction: direction)
       }
     case .surfaceDestroy(let tabID, let surfaceID):
       guard validateSurface(worktreeID: worktreeID, tabID: tabID, surfaceID: surfaceID, state: &state) else {

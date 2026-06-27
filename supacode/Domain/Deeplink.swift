@@ -34,6 +34,7 @@ enum Deeplink: Equatable, Sendable {
     case tabDestroy(tabID: UUID)
     case surface(tabID: UUID, surfaceID: UUID, input: String?)
     case surfaceSplit(tabID: UUID, surfaceID: UUID, direction: SplitDirection, input: String?, id: UUID?)
+    case surfaceNavigate(tabID: UUID, surfaceID: UUID, direction: SurfaceFocusDirection)
     case surfaceDestroy(tabID: UUID, surfaceID: UUID)
   }
 

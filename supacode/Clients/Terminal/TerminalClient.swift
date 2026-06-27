@@ -52,6 +52,7 @@ struct TerminalClient {
     case splitSurface(
       Worktree, tabID: TerminalTabID, surfaceID: UUID, direction: SplitDirection,
       input: String?, id: UUID? = nil)
+    case navigateSurface(Worktree, tabID: TerminalTabID, surfaceID: UUID, direction: SurfaceFocusDirection)
     case destroyTab(Worktree, tabID: TerminalTabID)
     case destroySurface(Worktree, tabID: TerminalTabID, surfaceID: UUID)
     case beginTabRename(Worktree, tabID: TerminalTabID? = nil)

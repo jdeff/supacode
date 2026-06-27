@@ -171,6 +171,7 @@ private nonisolated enum DeeplinkParser {
     // "tab/<tab-uuid>/destroy" → close tab.
     // "tab/<tab-uuid>/surface/<surface-uuid>" → focus surface.
     // "tab/<tab-uuid>/surface/<surface-uuid>/split" → split surface.
+    // "tab/<tab-uuid>/surface/<surface-uuid>/navigate/<direction>" → directional focus.
     // "tab/<tab-uuid>/surface/<surface-uuid>/destroy" → close surface.
     guard pathSegments.count >= 3 else {
       logger.warning("Tab deeplink missing sub-action or tab ID")
@@ -223,6 +224,21 @@ private nonisolated enum DeeplinkParser {
       return .worktree(
         id: worktreeID,
         action: .surfaceDestroy(tabID: tabUUID, surfaceID: surfaceUUID),
+      )
+    }
+
+    if pathSegments.count >= 6, pathSegments[5] == "navigate" {
+      guard pathSegments.count >= 7 else {
+        logger.warning("Surface navigate deeplink missing direction.")
+        return nil
+      }
+      guard let direction = SurfaceFocusDirection(rawValue: pathSegments[6]) else {
+        logger.warning("Invalid surface navigate direction '\(pathSegments[6])'.")
+        return nil
+      }
+      return .worktree(
+        id: worktreeID,
+        action: .surfaceNavigate(tabID: tabUUID, surfaceID: surfaceUUID, direction: direction),
       )
     }
 

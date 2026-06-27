@@ -8,6 +8,7 @@ struct SurfaceCommand: ParsableCommand {
     subcommands: [
       List.self,
       Focus.self,
+      Navigate.self,
       Split.self,
       Close.self,
     ],
@@ -63,6 +64,37 @@ extension SurfaceCommand {
       let sID = try resolveSurfaceID(surface)
       try Dispatcher.dispatch(
         deeplinkURL: DeeplinkURLBuilder.surfaceFocus(worktreeID: wID, tabID: tID, surfaceID: sID, input: input)
+      )
+    }
+  }
+
+  struct Navigate: ParsableCommand {
+    static let configuration = CommandConfiguration(
+      commandName: "navigate",
+      abstract: "Move focus to the adjacent surface in a direction.",
+      aliases: ["nav"]
+    )
+
+    @Argument(help: "Direction: left, right, up, down, previous, or next.")
+    var direction: CLIFocusDirection
+
+    @Option(name: [.short, .long], help: "Worktree ID. Defaults to $SUPACODE_WORKTREE_ID.")
+    var worktree: String?
+
+    @Option(name: [.short, .long], help: "Tab ID. Defaults to $SUPACODE_TAB_ID.")
+    var tab: String?
+
+    @Option(name: [.short, .long], help: "Surface ID. Defaults to $SUPACODE_SURFACE_ID.")
+    var surface: String?
+
+    func run() throws {
+      let wID = try resolveWorktreeID(worktree)
+      let tID = try resolveTabID(tab)
+      let sID = try resolveSurfaceID(surface)
+      try Dispatcher.dispatch(
+        deeplinkURL: DeeplinkURLBuilder.surfaceNavigate(
+          worktreeID: wID, tabID: tID, surfaceID: sID, direction: direction.rawValue
+        )
       )
     }
   }

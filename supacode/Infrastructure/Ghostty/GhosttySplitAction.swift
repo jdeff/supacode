@@ -6,7 +6,7 @@ enum GhosttySplitAction {
     case down
   }
 
-  enum FocusDirection {
+  enum FocusDirection: Equatable {
     case previous
     case next
     case left
@@ -27,4 +27,25 @@ enum GhosttySplitAction {
   case resizeSplit(direction: ResizeDirection, amount: UInt16)
   case equalizeSplits
   case toggleSplitZoom
+}
+
+extension GhosttySplitAction.FocusDirection {
+  /// Bridges the deeplink/CLI `SurfaceFocusDirection` onto the Ghostty focus
+  /// direction so `surface navigate` reuses the in-app `gotoSplit` path (`up` → `.top`).
+  init(_ direction: SurfaceFocusDirection) {
+    switch direction {
+    case .left:
+      self = .left
+    case .right:
+      self = .right
+    case .up:
+      self = .top
+    case .down:
+      self = .down
+    case .previous:
+      self = .previous
+    case .next:
+      self = .next
+    }
+  }
 }
